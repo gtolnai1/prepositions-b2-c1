@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2/C1 English Preposition Practice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        p.instruction { font-style: italic; color: #666; margin-bottom: 20px; }
+        .question-item { margin-bottom: 20px; font-size: 1.1em; }
+        input[type="text"] {
+            border: none;
+            border-bottom: 2px solid #3498db;
+            font-size: 1em;
+            width: 80px;
+            text-align: center;
+            outline: none;
+            padding: 2px;
+        }
+        input.correct { background-color: #d4edda; border-bottom-color: #28a745; }
+        input.incorrect { background-color: #f8d7da; border-bottom-color: #dc3545; }
+        .buttons { margin-top: 30px; display: flex; gap: 10px; }
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        #check-btn { background-color: #3498db; color: white; }
+        #check-btn:hover { background-color: #2980b9; }
+        #restart-btn { background-color: #95a5a6; color: white; }
+        #restart-btn:hover { background-color: #7f8c8d; }
+        #result-msg { margin-top: 20px; font-weight: bold; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Advanced Preposition Practice</h1>
+    <p class="instruction">Fill in the missing preposition for each sentence. Only one word is correct.</p>
+    
+    <div id="quiz-area"></div>
+
+    <div class="buttons">
+        <button id="check-btn" onclick="checkAnswers()">Check Answers</button>
+        <button id="restart-btn" onclick="initQuiz()">Restart</button>
+    </div>
+
+    <div id="result-msg"></div>
+</div>
+
+<script>
+    const masterList = [
+        { s: "She has always prided herself ___ her attention to detail.", a: "on" },
+        { s: "The company's success stems ___ its innovative marketing strategy.", a: "from" },
+        { s: "He was disqualified ___ the race after testing positive for banned substances.", a: "from" },
+        { s: "I am not at all familiar ___ the new software they installed.", a: "with" },
+        { s: "The government has been accused ___ failing to meet its climate targets.", a: "of" },
+        { s: "We need to focus our attention ___ the most urgent issues first.", a: "on" },
+        { s: "She finally succeeded ___ passing her driving test on the fourth attempt.", a: "in" },
+        { s: "The manager apologized ___ the delay in processing the application.", a: "for" },
+        { s: "I'm really looking forward ___ meeting the new team members.", a: "to" },
+        { s: "He is highly capable ___ handling complex legal negotiations.", a: "of" },
+        { s: "The film is loosely based ___ a true story from the 1920s.", a: "on" },
+        { s: "They insisted ___ paying for the entire meal themselves.", a: "on" },
+        { s: "The witness was able to provide a description ___ the suspect.", a: "of" },
+        { s: "I strongly object ___ being treated like a child.", a: "to" },
+        { s: "The increase in sales is attributed ___ the new advertising campaign.", a: "to" },
+        { s: "She has a reputation ___ being very strict but fair.", a: "for" },
+        { s: "He was prevented ___ entering the building without an ID card.", a: "from" },
+        { s: "We must comply ___ the safety regulations at all times.", a: "with" },
+        { s: "The professor specialized ___ medieval European history.", a: "in" },
+        { s: "I am very grateful ___ you for all your help during the crisis.", a: "to" },
+        { s: "The two versions of the story differ ___ several key aspects.", a: "in" },
+        { s: "She is very fond ___ classical music and opera.", a: "of" },
+        { s: "The team is composed ___ experts from various fields.", a: "of" },
+        { s: "He was found guilty ___ tax evasion and sentenced to two years.", a: "of" },
+        { s: "I am not very keen ___ the idea of working on weekends.", a: "on" },
+        { s: "The solution depends ___ how much funding we can secure.", a: "on" },
+        { s: "She was completely absorbed ___ her book and didn't hear me enter.", a: "in" },
+        { s: "The new law will come ___ effect starting next January.", a: "into" },
+        { s: "He takes great pride ___ his collection of rare stamps.", a: "in" },
+        { s: "We were shocked ___ the sudden news of his resignation.", a: "by" },
+        { s: "The report focuses ___ the long-term effects of pollution.", a: "on" },
+        { s: "She was congratulated ___ winning the prestigious award.", a: "on" },
+        { s: "I am tired ___ listening to the same excuses every day.", a: "of" },
+        { s: "The project was completed ahead ___ schedule.", a: "of" },
+        { s: "He is very experienced ___ dealing with difficult customers.", a: "in" },
+        { s: "The car collided ___ a van at the intersection.", a: "with" },
+        { s: "She is allergic ___ seafood and cannot eat shrimp.", a: "to" },
+        { s: "The company is committed ___ reducing its carbon footprint.", a: "to" },
+        { s: "He was unaware ___ the changes made to the meeting time.", a: "of" },
+        { s: "I am ashamed ___ my behavior at the party last night.", a: "of" },
+        { s: "The results are consistent ___ our previous findings.", a: "with" },
+        { s: "She was discouraged ___ applying for the job by her peers.", a: "from" },
+        { s: "He is very talented ___ playing the violin.", a: "at" },
+        { s: "The city is famous ___ its beautiful architecture.", a: "for" },
+        { s: "I am doubtful ___ whether we can finish this on time.", a: "about" },
+        { s: "The medicine is effective ___ treating chronic headaches.", a: "in" },
+        { s: "She was envious ___ her sister's success in business.", a: "of" },
+        { s: "He is very patient ___ his students, even when they struggle.", a: "with" },
+        { s: "The book is relevant ___ anyone interested in modern history.", a: "to" },
+        { s: "I am satisfied ___ the progress we have made so far.", a: "with" },
+        { s: "The area is susceptible ___ flooding during the rainy season.", a: "to" },
+        { s: "She was terrified ___ spiders since she was a child.", a: "of" },
+        { s: "He is very typical ___ the people who live in this region.", a: "of" },
+        { s: "The plan was approved ___ the board of directors.", a: "by" },
+        { s: "I am worried ___ the impact of the new policy.", a: "about" },
+        { s: "The team was enthusiastic ___ the new project proposal.", a: "about" },
+        { s: "She is very curious ___ how the machine works.", a: "about" },
+        { s: "He was bored ___ the repetitive nature of his job.", a: "with" },
+        { s: "The house is equipped ___ a modern security system.", a: "with" },
+        { s: "I am certain ___ the fact that he is lying.", a: "of" }
+    ];
+
+    let currentQuestions = [];
+
+    function initQuiz() {
+        document.getElementById('result-msg').innerText = '';
+        const shuffled = [...masterList].sort(() => 0.5 - Math.random());
+        currentQuestions = shuffled.slice(0, 5);
+        
+        const quizArea = document.getElementById('quiz-area');
+        quizArea.innerHTML = '';
+
+        currentQuestions.forEach((q, index) => {
+            const parts = q.s.split('___');
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `${index + 1}. ${parts[0]} <input type="text" id="q${index}" autocomplete="off"> ${parts[1]}`;
+            quizArea.appendChild(div);
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        currentQuestions.forEach((q, index) => {
+            const input = document.getElementById(`q${index}`);
+            const userAnswer = input.value.trim().toLowerCase();
+            if (userAnswer === q.a.toLowerCase()) {
+                input.className = 'correct';
+                score++;
+            } else {
+                input.className = 'incorrect';
+            }
+        });
+        document.getElementById('result-msg').innerText = `You got ${score} out of 5 correct!`;
+    }
+
+    // Initialize on load
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
